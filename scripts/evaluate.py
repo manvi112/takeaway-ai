@@ -10,6 +10,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from app import observability
 from app.extraction.pipeline import ExtractionError, extract_long
 from app.llm import build_provider
 from app.usage import UsageTracker, track_usage
@@ -42,9 +43,7 @@ def run_meeting(name: str) -> dict:
     error = None
     with track_usage() as usage:
         try:
-            items = extract_long(
-                transcript, labels["meeting_date"], llm=llm.generate
-            ).action_items
+            items = extract_long(transcript, labels["meeting_date"], llm=llm.generate).action_items
         except ExtractionError as exc:
             items, error = [], str(exc)
         seconds = time.perf_counter() - start
@@ -121,6 +120,7 @@ def main() -> None:
     out = RUNS_DIR / f"{datetime.now():%Y%m%d_%H%M%S}.json"
     out.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"\nSaved details to {out}")
+    observability.flush()  # short-lived script: send traces before exiting
 
 
 if __name__ == "__main__":

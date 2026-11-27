@@ -7,6 +7,7 @@ import argparse
 import logging
 from pathlib import Path
 
+from app import observability
 from app.extraction.pipeline import extract_long
 from app.llm import build_provider
 
@@ -24,6 +25,7 @@ def main() -> None:
         transcript, args.date, max_attempts=args.attempts, llm=build_provider().generate
     )
     print(result.model_dump_json(indent=2))
+    observability.flush()  # short-lived script: send traces before exiting
 
 
 if __name__ == "__main__":

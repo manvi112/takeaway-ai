@@ -5,6 +5,7 @@ from datetime import date
 from app.domain import Job, JobStatus
 from app.extraction.pipeline import ExtractionError, extract_long
 from app.llm import LLMProvider, LLMUnavailableError
+from app.observability import span
 from app.repositories.jobs import JobRepository
 
 logger = logging.getLogger(__name__)
@@ -29,22 +30,32 @@ class MeetingService:
     def run(self, meeting_id: str, transcript: str, meeting_date: date) -> None:
         """Extract action items and store the outcome. Never raises: failures become failed jobs."""
         self._repo.save(Job(id=meeting_id, status=JobStatus.running))
+        # Everything the model does for this meeting is grouped under one trace.
+        with span("meeting.run", metadata={"meeting_id": meeting_id}) as obs:
+            job = self._extract(meeting_id, transcript, meeting_date)
+            outcome: dict = {"output": {"status": job.status.value}}
+            if job.status == JobStatus.failed:
+                outcome |= {"level": "ERROR", "status_message": job.error}
+            obs.update(**outcome)
+        self._repo.save(job)
+
+    def _extract(self, meeting_id: str, transcript: str, meeting_date: date) -> Job:
         try:
             result = extract_long(transcript, meeting_date.isoformat(), llm=self._llm.generate)
         except ExtractionError as e:
             logger.warning("Job %s failed: %s", meeting_id, e)
-            self._fail(meeting_id, "The model did not return a valid result.")
+            return self._failed(meeting_id, "The model did not return a valid result.")
         except LLMUnavailableError as e:
             logger.warning("Job %s failed, model API unavailable: %s", meeting_id, e)
-            self._fail(
+            return self._failed(
                 meeting_id,
                 "The AI service is busy or unavailable. Please try again in a few minutes.",
             )
         except Exception:
             logger.exception("Job %s failed with unexpected error", meeting_id)
-            self._fail(meeting_id, "Internal error while processing this meeting.")
-        else:
-            self._repo.save(Job(id=meeting_id, status=JobStatus.completed, result=result))
+            return self._failed(meeting_id, "Internal error while processing this meeting.")
+        return Job(id=meeting_id, status=JobStatus.completed, result=result)
 
-    def _fail(self, meeting_id: str, message: str) -> None:
-        self._repo.save(Job(id=meeting_id, status=JobStatus.failed, error=message))
+    @staticmethod
+    def _failed(meeting_id: str, message: str) -> Job:
+        return Job(id=meeting_id, status=JobStatus.failed, error=message)

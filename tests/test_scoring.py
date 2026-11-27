@@ -63,15 +63,24 @@ def test_score_meeting_counts_found_invented_and_missed():
 
     items = [
         ActionItem(
-            task="send budget", owner="Ravi", due_date=date(2026, 10, 30), confidence=0.9,
+            task="send budget",
+            owner="Ravi",
+            due_date=date(2026, 10, 30),
+            confidence=0.9,
             evidence="I'll send the updated budget to the finance team by Friday.",
         ),
         ActionItem(
-            task="email client", owner="Priya", due_date=None, confidence=0.8,
+            task="email client",
+            owner="Priya",
+            due_date=None,
+            confidence=0.8,
             evidence="Someone should email the client about our progress.",
         ),
         ActionItem(
-            task="try tool", owner=None, due_date=None, confidence=0.5,
+            task="try tool",
+            owner=None,
+            due_date=None,
+            confidence=0.5,
             evidence="Maybe we could try a new monitoring tool for the backend.",
         ),
     ]

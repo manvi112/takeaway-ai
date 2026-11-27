@@ -30,15 +30,26 @@ def track_usage() -> Iterator[UsageTracker]:
         _current.reset(token)  # restores the previous tracker, so nesting works
 
 
+# Token counts of the most recent model call in this thread, for tracing (see pop_last_call_usage).
+_last_call: ContextVar[tuple[int, int] | None] = ContextVar("last_call_usage", default=None)
+
+
 def record_usage(response) -> None:
-    """Add this response's token counts to the active tracker, if there is one."""
-    tracker = _current.get()
-    if tracker is None:
-        return
+    """Remember this response's token counts, and add them to the active tracker if there is one."""
     usage = getattr(response, "usage", None)
     if usage is None:
         return
-    tracker.add(
-        getattr(usage, "total_input_tokens", None) or 0,
-        getattr(usage, "total_output_tokens", None) or 0,
-    )
+    input_tokens = getattr(usage, "total_input_tokens", None) or 0
+    output_tokens = getattr(usage, "total_output_tokens", None) or 0
+    _last_call.set((input_tokens, output_tokens))
+    tracker = _current.get()
+    if tracker is not None:
+        tracker.add(input_tokens, output_tokens)
+
+
+def pop_last_call_usage() -> tuple[int, int] | None:
+    """(input_tokens, output_tokens) of the last model call, or None. Clears it, so call it
+    right after the call you care about."""
+    value = _last_call.get()
+    _last_call.set(None)
+    return value

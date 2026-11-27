@@ -49,7 +49,10 @@ class RetryingProvider:
                 wait = backoff_seconds(attempt)
                 logger.warning(
                     "Model API call failed (%s); retry %d/%d in %.1fs",
-                    type(exc).__name__, attempt + 1, self._max_retries, wait,
+                    type(exc).__name__,
+                    attempt + 1,
+                    self._max_retries,
+                    wait,
                 )
                 self._sleep(wait)
         raise AssertionError("unreachable")  # the loop always returns or raises

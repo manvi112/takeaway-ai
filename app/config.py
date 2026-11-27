@@ -12,6 +12,11 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     database_url: str = "sqlite:///takeaway.db"
 
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: str | None = None
+    langfuse_base_url: str | None = None
+    langfuse_capture_content: bool = True
+
 
 @lru_cache
 def get_settings() -> Settings:
