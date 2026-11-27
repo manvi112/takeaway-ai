@@ -1,8 +1,9 @@
 from datetime import date
 
-from app.api_schemas import JobStatus, MeetingOut
+from app.db import configure_engine, get_engine
+from app.domain import Job, JobStatus
+from app.repositories.jobs import JobRepository
 from app.schemas import ActionItem, MeetingResult
-from app.store import configure_engine, get_job, save_job
 
 RESULT = MeetingResult(
     summary="Budget discussed.",
@@ -19,14 +20,18 @@ RESULT = MeetingResult(
 )
 
 
+def repo() -> JobRepository:
+    return JobRepository(get_engine())
+
+
 def test_missing_job_returns_none():
-    assert get_job("does-not-exist") is None
+    assert repo().get("does-not-exist") is None
 
 
 def test_saved_job_can_be_read_back():
-    save_job(MeetingOut(id="a1", status=JobStatus.queued))
+    repo().save(Job(id="a1", status=JobStatus.queued))
 
-    job = get_job("a1")
+    job = repo().get("a1")
 
     assert job.id == "a1"
     assert job.status == JobStatus.queued
@@ -34,19 +39,19 @@ def test_saved_job_can_be_read_back():
 
 
 def test_saving_the_same_id_updates_the_job():
-    save_job(MeetingOut(id="a1", status=JobStatus.queued))
-    save_job(MeetingOut(id="a1", status=JobStatus.completed, result=RESULT))
+    repo().save(Job(id="a1", status=JobStatus.queued))
+    repo().save(Job(id="a1", status=JobStatus.completed, result=RESULT))
 
-    job = get_job("a1")
+    job = repo().get("a1")
 
     assert job.status == JobStatus.completed
     assert job.result == RESULT
 
 
 def test_failed_job_keeps_its_error():
-    save_job(MeetingOut(id="a1", status=JobStatus.failed, error="bad"))
+    repo().save(Job(id="a1", status=JobStatus.failed, error="bad"))
 
-    job = get_job("a1")
+    job = repo().get("a1")
 
     assert job.status == JobStatus.failed
     assert job.error == "bad"
@@ -54,8 +59,8 @@ def test_failed_job_keeps_its_error():
 
 
 def test_job_survives_a_restart(tmp_path):
-    save_job(MeetingOut(id="a1", status=JobStatus.completed, result=RESULT))
+    repo().save(Job(id="a1", status=JobStatus.completed, result=RESULT))
 
     configure_engine(f"sqlite:///{tmp_path / 'test.db'}")  # a new connection to the same file
 
-    assert get_job("a1").result == RESULT
+    assert repo().get("a1").result == RESULT

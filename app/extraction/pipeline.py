@@ -5,11 +5,10 @@ from datetime import date
 
 from pydantic import ValidationError
 
-from app.chunking import chunk_transcript
-from app.dates import fix_due_dates
-from app.llm import generate
-from app.merge import merge_results
-from app.prompts import build_prompt, build_retry_prompt
+from app.extraction.chunking import chunk_transcript
+from app.extraction.dates import fix_due_dates
+from app.extraction.merge import merge_results
+from app.extraction.prompts import build_prompt, build_retry_prompt
 from app.schemas import MeetingResult
 
 logger = logging.getLogger(__name__)
@@ -72,7 +71,7 @@ def extract(
     meeting_date: str,
     *,
     max_attempts: int = 3,
-    llm: Callable[[str], str] = generate,
+    llm: Callable[[str], str],
 ) -> MeetingResult:
     """Extract summary, decisions and action items.
 
@@ -111,7 +110,7 @@ def extract_long(
     max_chars: int = 6000,
     overlap_lines: int = 3,
     max_attempts: int = 3,
-    llm: Callable[[str], str] = generate,
+    llm: Callable[[str], str],
 ) -> MeetingResult:
     """Extract from a transcript of any length.
 

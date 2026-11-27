@@ -1,16 +1,9 @@
 from datetime import date
-from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
+from app.domain import Job, JobStatus
 from app.schemas import MeetingResult
-
-
-class JobStatus(StrEnum):
-    queued = "queued"
-    running = "running"
-    completed = "completed"
-    failed = "failed"
 
 
 class MeetingCreate(BaseModel):
@@ -29,3 +22,7 @@ class MeetingOut(BaseModel):
     status: JobStatus
     result: MeetingResult | None = None
     error: str | None = None
+
+    @classmethod
+    def from_job(cls, job: Job) -> "MeetingOut":
+        return cls(id=job.id, status=job.status, result=job.result, error=job.error)

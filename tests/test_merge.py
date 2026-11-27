@@ -1,4 +1,4 @@
-from app.merge import merge_action_items, merge_decisions, merge_results
+from app.extraction.merge import merge_action_items, merge_decisions, merge_results
 from app.schemas import ActionItem, MeetingResult
 
 

@@ -7,7 +7,8 @@ import argparse
 import logging
 from pathlib import Path
 
-from app.extract import extract_long
+from app.extraction.pipeline import extract_long
+from app.llm import build_provider
 
 
 def main() -> None:
@@ -19,7 +20,9 @@ def main() -> None:
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     transcript = args.path.read_text(encoding="utf-8")
-    result = extract_long(transcript, args.date, max_attempts=args.attempts)
+    result = extract_long(
+        transcript, args.date, max_attempts=args.attempts, llm=build_provider().generate
+    )
     print(result.model_dump_json(indent=2))
 
 

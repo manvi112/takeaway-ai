@@ -10,7 +10,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from app.extract import ExtractionError, extract_long
+from app.extraction.pipeline import ExtractionError, extract_long
+from app.llm import build_provider
 from app.usage import UsageTracker, track_usage
 from scripts.scoring import score_meeting
 
@@ -33,6 +34,7 @@ def estimate_cost(usage: UsageTracker) -> float:
 
 
 def run_meeting(name: str) -> dict:
+    llm = build_provider()
     labels = json.loads((EVAL_DIR / f"{name}.expected.json").read_text(encoding="utf-8"))
     transcript = (EVAL_DIR / f"{name}.txt").read_text(encoding="utf-8")
 
@@ -40,7 +42,9 @@ def run_meeting(name: str) -> dict:
     error = None
     with track_usage() as usage:
         try:
-            items = extract_long(transcript, labels["meeting_date"]).action_items
+            items = extract_long(
+                transcript, labels["meeting_date"], llm=llm.generate
+            ).action_items
         except ExtractionError as exc:
             items, error = [], str(exc)
         seconds = time.perf_counter() - start

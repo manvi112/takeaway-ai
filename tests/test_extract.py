@@ -4,7 +4,9 @@ from datetime import date
 
 import pytest
 
-from app.extract import ExtractionError, extract, extract_long
+from app.extraction.pipeline import ExtractionError, extract, extract_long
+from app.llm import LLMUnavailableError
+from tests.fakes import FakeProvider
 
 TRANSCRIPT = "Ravi said, I'll send the updated budget by Friday."
 
@@ -24,66 +26,94 @@ VALID_DATA = {
 VALID_RESPONSE = json.dumps(VALID_DATA)
 
 
-def make_fake_llm(responses):
-    calls = []
-
-    def fake(prompt):
-        calls.append(prompt)
-        return responses[min(len(calls) - 1, len(responses) - 1)]
-
-    fake.calls = calls
-    return fake
+# --- extract(): one chunk, with retries ---
 
 
 def test_valid_response_first_try():
-    fake = make_fake_llm([VALID_RESPONSE])
+    fake = FakeProvider(VALID_RESPONSE)
 
-    result = extract(TRANSCRIPT, "2026-10-27", llm=fake)
+    result = extract(TRANSCRIPT, "2026-10-27", llm=fake.generate)
 
     assert result.action_items[0].owner == "Ravi"
     assert result.action_items[0].due_date == date(2026, 10, 30)
-    assert len(fake.calls) == 1
+    assert len(fake.prompts) == 1
+
+
+def test_json_wrapped_in_code_fences_is_accepted():
+    fake = FakeProvider(f"```json\n{VALID_RESPONSE}\n```")
+
+    result = extract(TRANSCRIPT, "2026-10-27", llm=fake.generate)
+
+    assert result.action_items[0].owner == "Ravi"
+    assert len(fake.prompts) == 1
 
 
 def test_retries_after_invalid_json():
-    fake = make_fake_llm(["this is not json", VALID_RESPONSE])
+    fake = FakeProvider("this is not json", VALID_RESPONSE)
 
-    result = extract(TRANSCRIPT, "2026-10-27", llm=fake)
+    result = extract(TRANSCRIPT, "2026-10-27", llm=fake.generate)
 
     assert result.action_items[0].owner == "Ravi"
-    assert len(fake.calls) == 2
-    assert "Problems found" in fake.calls[1]
+    assert len(fake.prompts) == 2
+    assert "Problems found" in fake.prompts[1]
+
+
+def test_retry_prompt_names_the_field_that_broke_the_schema():
+    too_confident = copy.deepcopy(VALID_DATA)
+    too_confident["action_items"][0]["confidence"] = 5
+    fake = FakeProvider(json.dumps(too_confident), VALID_RESPONSE)
+
+    extract(TRANSCRIPT, "2026-10-27", llm=fake.generate)
+
+    assert "confidence" in fake.prompts[1]
 
 
 def test_gives_up_after_max_attempts():
-    fake = make_fake_llm(["this is not json"])
+    fake = FakeProvider("not json", "still not json", "nope")
 
     with pytest.raises(ExtractionError):
-        extract(TRANSCRIPT, "2026-10-27", max_attempts=3, llm=fake)
+        extract(TRANSCRIPT, "2026-10-27", max_attempts=3, llm=fake.generate)
 
-    assert len(fake.calls) == 3
+    assert len(fake.prompts) == 3
+
+
+def test_max_attempts_must_be_positive():
+    with pytest.raises(ValueError):
+        extract(TRANSCRIPT, "2026-10-27", max_attempts=0, llm=FakeProvider().generate)
 
 
 def test_retries_when_evidence_is_not_in_transcript():
     invented = copy.deepcopy(VALID_DATA)
     invented["action_items"][0]["evidence"] = "Ravi will fly to Mars"
-    fake = make_fake_llm([json.dumps(invented), VALID_RESPONSE])
+    fake = FakeProvider(json.dumps(invented), VALID_RESPONSE)
 
-    extract(TRANSCRIPT, "2026-10-27", llm=fake)
+    extract(TRANSCRIPT, "2026-10-27", llm=fake.generate)
 
-    assert len(fake.calls) == 2
-    assert "Ravi will fly to Mars" in fake.calls[1]
+    assert len(fake.prompts) == 2
+    assert "Ravi will fly to Mars" in fake.prompts[1]
 
 
 def test_curly_apostrophe_in_evidence_is_accepted():
     curly = copy.deepcopy(VALID_DATA)
-    curly["action_items"][0]["evidence"] = "I\u2019ll send the updated budget by Friday."
-    fake = make_fake_llm([json.dumps(curly)])
+    curly["action_items"][0]["evidence"] = "I’ll send the updated budget by Friday."
+    fake = FakeProvider(json.dumps(curly))
 
-    extract(TRANSCRIPT, "2026-10-27", llm=fake)
+    extract(TRANSCRIPT, "2026-10-27", llm=fake.generate)
 
-    assert len(fake.calls) == 1
+    assert len(fake.prompts) == 1
 
+
+def test_provider_errors_are_not_swallowed_or_retried_by_the_pipeline():
+    # Network/rate-limit retries belong to RetryingProvider, not to the extraction pipeline.
+    fake = FakeProvider(LLMUnavailableError("down"), VALID_RESPONSE)
+
+    with pytest.raises(LLMUnavailableError):
+        extract(TRANSCRIPT, "2026-10-27", llm=fake.generate)
+
+    assert len(fake.prompts) == 1
+
+
+# --- extract_long(): many chunks, merged ---
 
 LONG_TRANSCRIPT = (
     "Priya: Can you send the budget?\n"
@@ -111,16 +141,16 @@ def make_item(task, owner, evidence):
 def test_extract_long_merges_chunks_and_removes_overlap_duplicates():
     budget = make_item("Send the budget", "Ravi", "I'll send the updated budget by Friday.")
     login = make_item("Fix the login bug", "Amit", "I'll fix the login bug.")
-    fake = make_fake_llm(
-        [
-            make_response("Budget discussed.", ["Use PostgreSQL"], [budget]),
-            make_response("Login bug claimed.", ["use postgresql"], [budget, login]),
-        ]
+    fake = FakeProvider(
+        make_response("Budget discussed.", ["Use PostgreSQL"], [budget]),
+        make_response("Login bug claimed.", ["use postgresql"], [budget, login]),
     )
 
-    result = extract_long(LONG_TRANSCRIPT, "2026-10-27", max_chars=100, overlap_lines=1, llm=fake)
+    result = extract_long(
+        LONG_TRANSCRIPT, "2026-10-27", max_chars=100, overlap_lines=1, llm=fake.generate
+    )
 
-    assert len(fake.calls) == 2
+    assert len(fake.prompts) == 2
     assert [item.task for item in result.action_items] == ["Send the budget", "Fix the login bug"]
     assert result.decisions == ["Use PostgreSQL"]
     assert result.summary == "Budget discussed. Login bug claimed."
@@ -128,16 +158,34 @@ def test_extract_long_merges_chunks_and_removes_overlap_duplicates():
 
 def test_extract_long_retries_only_the_failing_chunk():
     budget = make_item("Send the budget", "Ravi", "I'll send the updated budget by Friday.")
-    good_1 = make_response("One.", [], [budget])
-    good_2 = make_response("Two.", [], [])
-    fake = make_fake_llm([good_1, "not json", good_2])
+    fake = FakeProvider(
+        make_response("One.", [], [budget]),
+        "not json",
+        make_response("Two.", [], []),
+    )
 
-    result = extract_long(LONG_TRANSCRIPT, "2026-10-27", max_chars=100, overlap_lines=1, llm=fake)
+    result = extract_long(
+        LONG_TRANSCRIPT, "2026-10-27", max_chars=100, overlap_lines=1, llm=fake.generate
+    )
 
-    assert len(fake.calls) == 3
+    assert len(fake.prompts) == 3
     assert result.summary == "One. Two."
 
 
+def test_extract_long_fails_if_one_chunk_never_becomes_valid():
+    good = make_response("One.", [], [])
+    fake = FakeProvider(good, "bad", "bad", "bad")  # second chunk fails all 3 attempts
+
+    with pytest.raises(ExtractionError):
+        extract_long(
+            LONG_TRANSCRIPT, "2026-10-27", max_chars=100, overlap_lines=1, llm=fake.generate
+        )
+
+
 def test_extract_long_rejects_empty_transcript():
+    fake = FakeProvider(VALID_RESPONSE)
+
     with pytest.raises(ValueError):
-        extract_long("   \n\n", "2026-10-27", llm=make_fake_llm([VALID_RESPONSE]))
+        extract_long("   \n\n", "2026-10-27", llm=fake.generate)
+
+    assert fake.prompts == []  # nothing was sent to the model

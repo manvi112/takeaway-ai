@@ -1,4 +1,4 @@
-from app.chunking import chunk_transcript
+from app.extraction.chunking import chunk_transcript
 
 
 def test_empty_transcript_gives_no_chunks():

@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.dates import fix_due_dates, resolve_due_date
+from app.extraction.dates import fix_due_dates, resolve_due_date
 from app.schemas import ActionItem, MeetingResult
 
 THURSDAY = date(2026, 11, 5)

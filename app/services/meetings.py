@@ -1,0 +1,50 @@
+import logging
+import uuid
+from datetime import date
+
+from app.domain import Job, JobStatus
+from app.extraction.pipeline import ExtractionError, extract_long
+from app.llm import LLMProvider, LLMUnavailableError
+from app.repositories.jobs import JobRepository
+
+logger = logging.getLogger(__name__)
+
+
+class MeetingService:
+    """Everything the app does with a meeting, with no knowledge of HTTP."""
+
+    def __init__(self, repo: JobRepository, llm: LLMProvider) -> None:
+        self._repo = repo
+        self._llm = llm
+
+    def create(self) -> Job:
+        """Register a new job. The actual extraction happens later, in `run`."""
+        job = Job(id=str(uuid.uuid4()), status=JobStatus.queued)
+        self._repo.save(job)
+        return job
+
+    def get(self, meeting_id: str) -> Job | None:
+        return self._repo.get(meeting_id)
+
+    def run(self, meeting_id: str, transcript: str, meeting_date: date) -> None:
+        """Extract action items and store the outcome. Never raises: failures become failed jobs."""
+        self._repo.save(Job(id=meeting_id, status=JobStatus.running))
+        try:
+            result = extract_long(transcript, meeting_date.isoformat(), llm=self._llm.generate)
+        except ExtractionError as e:
+            logger.warning("Job %s failed: %s", meeting_id, e)
+            self._fail(meeting_id, "The model did not return a valid result.")
+        except LLMUnavailableError as e:
+            logger.warning("Job %s failed, model API unavailable: %s", meeting_id, e)
+            self._fail(
+                meeting_id,
+                "The AI service is busy or unavailable. Please try again in a few minutes.",
+            )
+        except Exception:
+            logger.exception("Job %s failed with unexpected error", meeting_id)
+            self._fail(meeting_id, "Internal error while processing this meeting.")
+        else:
+            self._repo.save(Job(id=meeting_id, status=JobStatus.completed, result=result))
+
+    def _fail(self, meeting_id: str, message: str) -> None:
+        self._repo.save(Job(id=meeting_id, status=JobStatus.failed, error=message))
