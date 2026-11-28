@@ -29,7 +29,8 @@ Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
-cp .env.example .env        # then add your GEMINI_API_KEY
+cp .env.example .env        # then add your GEMINI_API_KEY (and DATABASE_URL, see below)
+uv run alembic upgrade head # create or update the database tables
 uv run uvicorn app.main:app --reload
 ```
 
@@ -49,6 +50,21 @@ Run the extractor on a file without the API:
 ```bash
 uv run python -m scripts.extract_file data/samples/standup_01.txt --date 2026-10-27
 ```
+
+## Database
+
+Takeaway stores jobs in Postgres (developed against [Neon](https://neon.tech)); with no
+`DATABASE_URL` it falls back to a local sqlite file. The schema is managed with
+[Alembic](https://alembic.sqlalchemy.org) migrations in `migrations/`:
+
+```bash
+uv run alembic upgrade head                              # apply all migrations
+uv run alembic revision --autogenerate -m "add a column" # after changing a model
+uv run alembic downgrade -1                              # undo the last migration
+```
+
+Set `DATABASE_URL` in `.env` to the connection string your provider gives you
+(`postgresql://...`). Use the direct, non-pooled connection when running migrations.
 
 ## Test it
 

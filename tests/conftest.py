@@ -4,8 +4,9 @@ import pytest
 
 from app.api.deps import get_llm
 from app.config import Settings
-from app.db import configure_engine, init_db
+from app.db import Base, configure_engine, get_engine
 from app.main import app
+from app.repositories import jobs as _jobs  # noqa: F401  (registers the tables on Base)
 from tests.fakes import STUB_RESPONSE, FakeProvider
 
 
@@ -28,7 +29,7 @@ def isolate_tests(tmp_path, monkeypatch):
         ),
     )
     configure_engine(f"sqlite:///{tmp_path / 'test.db'}")
-    init_db()
+    Base.metadata.create_all(get_engine())  # tests build tables directly; see test_migrations
     app.dependency_overrides[get_llm] = lambda: FakeProvider(*itertools.repeat(STUB_RESPONSE, 50))
     yield
     app.dependency_overrides.clear()

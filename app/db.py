@@ -11,20 +11,26 @@ class Base(DeclarativeBase):
 _engine: Engine | None = None
 
 
+def normalise_url(db_url: str) -> str:
+    """Make a Postgres URL from Neon (postgresql://...) use the psycopg 3 driver.
+
+    URLs that already name a driver (postgresql+psycopg://, sqlite://) are left unchanged.
+    """
+    for plain in ("postgresql://", "postgres://"):
+        if db_url.startswith(plain):
+            return "postgresql+psycopg://" + db_url[len(plain) :]
+    return db_url
+
+
 def configure_engine(db_url: str) -> None:
     """Point the app at a database. Tests use this to get a throwaway one."""
     global _engine
-    _engine = create_engine(db_url)
+    # pool_pre_ping: Neon pauses idle databases and drops their connections, so test each
+    # connection before use and quietly replace a dead one instead of failing the request.
+    _engine = create_engine(normalise_url(db_url), pool_pre_ping=True)
 
 
 def get_engine() -> Engine:
     if _engine is None:
         configure_engine(get_settings().database_url)
     return _engine
-
-
-def init_db() -> None:
-    """Create the tables if they do not exist yet."""
-    import app.repositories.jobs  # noqa: F401  (registers the tables on Base)
-
-    Base.metadata.create_all(get_engine())
