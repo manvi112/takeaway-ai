@@ -1,0 +1,30 @@
+{
+  "meeting_date": "2026-11-30",
+  "action_items": [
+    {
+      "owner": "Omkar",
+      "due_date": "2026-12-01",
+      "evidence": [
+        "Omkar: Fine, I'll send them on Tuesday then.",
+        "Nisha: Wednesday is the board demo, can you do Tuesday instead?",
+        "Omkar: I'll send the new homepage mockups on Wednesday."
+      ]
+    },
+    {
+      "owner": "Rahul",
+      "due_date": "2026-12-03",
+      "evidence": [
+        "Rahul: Sure, I'll do the product images on Thursday.",
+        "Pooja: Actually, I forgot I'm on leave on Friday. Rahul, can you take the product images?",
+        "Pooja: I'll update the product images by Friday."
+      ]
+    },
+    {
+      "owner": "Omkar",
+      "due_date": "2026-12-01",
+      "evidence": [
+        "Omkar: I'll post the final colour palette in the team channel tomorrow."
+      ]
+    }
+  ]
+}

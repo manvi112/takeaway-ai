@@ -1,0 +1,27 @@
+{
+  "meeting_date": "2026-12-02",
+  "action_items": [
+    {
+      "owner": "Arjun",
+      "due_date": "2026-12-03",
+      "evidence": [
+        "Arjun: Haan, main kal carrier ko call karke delay ka reason pooch lunga."
+      ]
+    },
+    {
+      "owner": "Meera",
+      "due_date": "2026-12-04",
+      "evidence": [
+        "Meera: Haan, main Friday tak customer ko update bhej dungi.",
+        "Sneha: Theek hai. Meera, tum customer ko update bhej dogi?"
+      ]
+    },
+    {
+      "owner": "Sneha",
+      "due_date": "2026-12-07",
+      "evidence": [
+        "Sneha: Great. Main Monday ko team meeting ka agenda share karungi."
+      ]
+    }
+  ]
+}

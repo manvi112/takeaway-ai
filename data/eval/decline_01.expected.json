@@ -1,0 +1,27 @@
+{
+  "meeting_date": "2026-12-07",
+  "action_items": [
+    {
+      "owner": "Gaurav",
+      "due_date": "2026-12-10",
+      "evidence": [
+        "Gaurav: I'll compare the other two proposals on price by Thursday.",
+        "Farhan: Noted. Can someone compare the other two on price?"
+      ]
+    },
+    {
+      "owner": "Farhan",
+      "due_date": "2026-12-15",
+      "evidence": [
+        "Farhan: Good. I'll book a call with the shortlisted vendor next Tuesday."
+      ]
+    },
+    {
+      "owner": "Gaurav",
+      "due_date": null,
+      "evidence": [
+        "Gaurav: I will not be able to join that call, but I'll send you my questions beforehand."
+      ]
+    }
+  ]
+}

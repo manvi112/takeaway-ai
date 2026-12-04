@@ -1,0 +1,16 @@
+Meeting Date: 2026-12-09
+Meeting: Data Pipeline Standup
+
+[00:00:04] Leela: Okay, um, so let's, let's get started, is everyone here?
+[00:00:09] Manish: Yeah, yeah, I'm here. Sorry, my mic was muted.
+[00:00:15] Leela: No worries. So, uh, the nightly job failed twice this week.
+[00:00:22] Manish: Right, so, um, I think it's the memory limit. I'll, I'll raise the memory limit on the job by tomorrow.
+[00:00:31] Leela: Okay good. And, uh, Tanvi, the, the schema change for the orders table?
+[00:00:38] Tanvi: [inaudible] ... yeah I'll, I'll get the schema change reviewed by Friday.
+[00:00:47] Leela: Sorry, did you say Friday?
+[00:00:50] Tanvi: Yes, Friday. By Friday.
+[00:00:55] Manish: Oh, and, um, someone should, should clean up the old logs bucket, it's costing money.
+[00:01:03] Leela: True. [crosstalk] Sorry, go ahead.
+[00:01:06] Tanvi: No, you go.
+[00:01:08] Leela: I was just going to say, I'll check the cost report on Monday and see how bad it is.
+[00:01:16] Manish: Cool. Uh, that's all from me.

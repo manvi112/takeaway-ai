@@ -51,6 +51,16 @@ def _get_client() -> Any:
     return _client
 
 
+def require_client() -> Any:
+    """The Langfuse client, for scripts that cannot do anything useful without it."""
+    client = _get_client()
+    if client is None:
+        raise SystemExit(
+            "Langfuse is not configured. Set LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY in .env."
+        )
+    return client
+
+
 def content(text: str) -> str:
     """The text to record: the text itself, or a placeholder if content capture is off."""
     if get_settings().langfuse_capture_content:

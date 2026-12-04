@@ -127,3 +127,10 @@ def test_production_provider_stack_is_retry_around_tracing_around_gemini():
     assert isinstance(provider, RetryingProvider)
     assert isinstance(provider._inner, TracingProvider)
     assert isinstance(provider._inner._inner, GeminiProvider)
+
+
+def test_scripts_stop_with_a_clear_message_when_langfuse_is_not_configured():
+    import pytest
+
+    with pytest.raises(SystemExit, match="LANGFUSE_PUBLIC_KEY"):
+        observability.require_client()

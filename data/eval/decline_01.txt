@@ -1,0 +1,17 @@
+Meeting Date: 2026-12-07
+Meeting: Vendor Review
+
+Farhan: Let's review the three vendor proposals.
+Isha: I looked at the first proposal last week and it was too expensive.
+Farhan: Noted. Can someone compare the other two on price?
+Isha: I can't take that on, I'm fully booked this week.
+Gaurav: I'll compare the other two proposals on price by Thursday.
+Farhan: Thanks Gaurav. Isha, could you check their security certifications?
+Isha: I might have time for that, but I can't promise anything.
+Farhan: Okay, no pressure.
+Gaurav: We should probably think about a pilot at some point.
+Farhan: Maybe in the new year, let's not plan it now.
+Isha: I sent the reference check emails on Friday.
+Farhan: Good. I'll book a call with the shortlisted vendor next Tuesday.
+Gaurav: I will not be able to join that call, but I'll send you my questions beforehand.
+Farhan: Perfect.

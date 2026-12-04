@@ -1,0 +1,45 @@
+{
+  "meeting_date": "2026-12-03",
+  "action_items": [
+    {
+      "owner": "Chirag",
+      "due_date": "2026-12-03",
+      "evidence": ["Chirag: I'll write up the incident summary today."]
+    },
+    {
+      "owner": "Aditi",
+      "due_date": "2026-12-04",
+      "evidence": ["Aditi: I'll schedule the follow-up with support tomorrow."]
+    },
+    {
+      "owner": "Dhruv",
+      "due_date": "2026-12-07",
+      "evidence": ["Dhruv: I'll migrate the old dashboards by Monday."]
+    },
+    {
+      "owner": "Esha",
+      "due_date": "2026-12-09",
+      "evidence": ["Esha: I'll share the survey results next Wednesday."]
+    },
+    {
+      "owner": "Chirag",
+      "due_date": "2026-12-04",
+      "evidence": ["Chirag: I'll finalise the runbook by Friday."]
+    },
+    {
+      "owner": "Esha",
+      "due_date": "2026-12-10",
+      "evidence": ["Esha: I'll send the vendor feedback by Thursday."]
+    },
+    {
+      "owner": "Dhruv",
+      "due_date": null,
+      "evidence": ["Dhruv: I'll look at the alerting rules sometime next week."]
+    },
+    {
+      "owner": "Aditi",
+      "due_date": "2026-12-11",
+      "evidence": ["Aditi: I'll send the budget request next Friday."]
+    }
+  ]
+}

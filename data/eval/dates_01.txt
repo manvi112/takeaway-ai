@@ -1,0 +1,14 @@
+Meeting Date: 2026-12-03
+Meeting: Release Retrospective
+
+Aditi: Thanks all, let's close out the release retrospective.
+Chirag: I'll write up the incident summary today.
+Aditi: I'll schedule the follow-up with support tomorrow.
+Dhruv: I'll migrate the old dashboards by Monday.
+Esha: I'll share the survey results next Wednesday.
+Chirag: I'll finalise the runbook by Friday.
+Esha: I'll send the vendor feedback by Thursday.
+Dhruv: I'll look at the alerting rules sometime next week.
+Aditi: I'll send the budget request next Friday.
+Esha: Let's celebrate the release with a team lunch soon.
+Aditi: Sounds good, but nobody has to organise it.

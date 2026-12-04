@@ -1,0 +1,34 @@
+{
+  "meeting_date": "2026-12-09",
+  "action_items": [
+    {
+      "owner": "Manish",
+      "due_date": "2026-12-10",
+      "evidence": [
+        "[00:00:22] Manish: Right, so, um, I think it's the memory limit. I'll, I'll raise the memory limit on the job by tomorrow."
+      ]
+    },
+    {
+      "owner": "Tanvi",
+      "due_date": "2026-12-11",
+      "evidence": [
+        "[00:00:38] Tanvi: [inaudible] ... yeah I'll, I'll get the schema change reviewed by Friday.",
+        "[00:00:31] Leela: Okay good. And, uh, Tanvi, the, the schema change for the orders table?"
+      ]
+    },
+    {
+      "owner": null,
+      "due_date": null,
+      "evidence": [
+        "[00:00:55] Manish: Oh, and, um, someone should, should clean up the old logs bucket, it's costing money."
+      ]
+    },
+    {
+      "owner": "Leela",
+      "due_date": "2026-12-14",
+      "evidence": [
+        "[00:01:08] Leela: I was just going to say, I'll check the cost report on Monday and see how bad it is."
+      ]
+    }
+  ]
+}
