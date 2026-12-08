@@ -1,5 +1,6 @@
 """Core objects the layers pass between each other. Knows nothing about HTTP or the database."""
 
+from datetime import date, datetime
 from enum import StrEnum
 
 from pydantic import BaseModel
@@ -19,3 +20,11 @@ class Job(BaseModel):
     status: JobStatus
     result: MeetingResult | None = None
     error: str | None = None
+
+
+class Document(BaseModel):
+    id: str
+    meeting_date: date
+    transcript: str
+    title: str | None = None
+    created_at: datetime | None = None

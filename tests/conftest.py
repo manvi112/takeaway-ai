@@ -6,7 +6,8 @@ from app.api.deps import get_llm
 from app.config import Settings
 from app.db import Base, configure_engine, get_engine
 from app.main import app
-from app.repositories import jobs as _jobs  # noqa: F401  (registers the tables on Base)
+from app.repositories import documents as _documents  # noqa: F401  (registers the tables)
+from app.repositories import jobs as _jobs  # noqa: F401
 from tests.fakes import STUB_RESPONSE, FakeProvider
 
 

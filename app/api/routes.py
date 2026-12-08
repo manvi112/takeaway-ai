@@ -16,7 +16,7 @@ def create_meeting(
     body: MeetingCreate, background_tasks: BackgroundTasks, service: MeetingServiceDep
 ):
     job = service.create()
-    background_tasks.add_task(service.run, job.id, body.transcript, body.meeting_date)
+    background_tasks.add_task(service.run, job.id, body.transcript, body.meeting_date, body.title)
     return MeetingCreated(id=job.id, status=job.status)
 
 

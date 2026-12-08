@@ -5,7 +5,8 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-import app.repositories.jobs  # noqa: F401  (importing it registers the tables on Base)
+import app.repositories.documents 
+import app.repositories.jobs 
 from app.config import get_settings
 from app.db import Base, normalise_url
 
