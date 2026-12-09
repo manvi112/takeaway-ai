@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     database_url: str = "sqlite:///takeaway.db"
 
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
     langfuse_base_url: str | None = None

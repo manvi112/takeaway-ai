@@ -1,14 +1,15 @@
 from datetime import date, datetime
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import DateTime, Engine, ForeignKey, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.db import Base
 from app.domain import Document
+from app.embeddings.base import EMBEDDING_DIMENSIONS
 
 
 class DocumentRow(Base):
-
     __tablename__ = "documents"
 
     id: Mapped[str] = mapped_column(primary_key=True)
@@ -19,7 +20,6 @@ class DocumentRow(Base):
 
 
 class ChunkRow(Base):
-
     __tablename__ = "chunks"
     __table_args__ = (
         UniqueConstraint("document_id", "position", name="uq_chunks_document_position"),
@@ -31,6 +31,11 @@ class ChunkRow(Base):
     )
     position: Mapped[int]
     text: Mapped[str] = mapped_column(Text)
+    # The chunk's meaning as numbers, for similarity search. Empty until the chunk is embedded.
+    # sqlite has no vector type, so tests store it as text instead; only Postgres can search it.
+    embedding: Mapped[list[float] | None] = mapped_column(
+        Vector(EMBEDDING_DIMENSIONS).with_variant(Text, "sqlite"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -54,7 +59,6 @@ def to_document(row: DocumentRow) -> Document:
 
 
 class DocumentRepository:
-
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
 
