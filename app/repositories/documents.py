@@ -15,7 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.db import Base
-from app.domain import Chunk, Document
+from app.domain import Chunk, Document, SearchHit
 from app.embeddings.base import EMBEDDING_DIMENSIONS
 
 
@@ -129,3 +129,23 @@ class ChunkRepository:
                 .order_by(ChunkRow.position)
             ).all()
             return [to_chunk(row) for row in rows]
+
+    def search(self, embedding: list[float], *, limit: int = 5) -> list[SearchHit]:
+        """The chunks whose meaning is closest to this vector, nearest first."""
+        distance = ChunkRow.embedding.cosine_distance(embedding).label("distance")
+        with Session(self._engine) as session:
+            rows = session.execute(
+                select(ChunkRow, DocumentRow.title, DocumentRow.meeting_date, distance)
+                .join(DocumentRow, DocumentRow.id == ChunkRow.document_id)
+                .order_by(distance)
+                .limit(limit)
+            ).all()
+            return [
+                SearchHit(
+                    chunk=to_chunk(row.ChunkRow),
+                    distance=row.distance,
+                    title=row.title,
+                    meeting_date=row.meeting_date,
+                )
+                for row in rows
+            ]

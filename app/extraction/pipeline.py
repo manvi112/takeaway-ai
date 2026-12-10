@@ -9,12 +9,12 @@ from app.extraction.chunking import chunk_transcript
 from app.extraction.dates import fix_due_dates
 from app.extraction.merge import merge_results
 from app.extraction.prompts import build_prompt, build_retry_prompt
+from app.model_json import describe_errors, strip_code_fences
 from app.schemas import MeetingResult
 
 logger = logging.getLogger(__name__)
 
 _QUOTES = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"'})
-_CODE_FENCE = re.compile(r"^\s*```[a-zA-Z]*\s*\n?(.*?)\n?```\s*$", re.DOTALL)
 
 
 class ExtractionError(Exception):
@@ -23,12 +23,6 @@ class ExtractionError(Exception):
 
 class _InvalidOutput(Exception):
     """One attempt failed. The message is fed back to the model on the next attempt."""
-
-
-def _strip_code_fences(text: str) -> str:
-    """Models sometimes wrap JSON in ```json fences even when told not to."""
-    match = _CODE_FENCE.match(text)
-    return match.group(1) if match else text
 
 
 def _normalise(text: str) -> str:
@@ -40,19 +34,11 @@ def _is_grounded(evidence: str, transcript: str) -> bool:
     return _normalise(evidence) in _normalise(transcript)
 
 
-def _describe(error: ValidationError) -> str:
-    """Short, readable error text. str(error) repeats the whole input, which is too noisy."""
-    return "\n".join(
-        f"- {'.'.join(str(part) for part in item['loc']) or 'response'}: {item['msg']}"
-        for item in error.errors()
-    )
-
-
 def _parse(response: str, transcript: str) -> MeetingResult:
     try:
-        result = MeetingResult.model_validate_json(_strip_code_fences(response))
+        result = MeetingResult.model_validate_json(strip_code_fences(response))
     except ValidationError as error:
-        raise _InvalidOutput(_describe(error)) from error
+        raise _InvalidOutput(describe_errors(error)) from error
 
     ungrounded = [
         item.evidence for item in result.action_items if not _is_grounded(item.evidence, transcript)

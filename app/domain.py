@@ -38,3 +38,31 @@ class Chunk(BaseModel):
     position: int
     text: str
     embedding: list[float] | None = None
+
+
+class Citation(BaseModel):
+    """Where one part of an answer came from, so a reader can go and check it."""
+
+    document_id: str
+    position: int
+    text: str
+    meeting_date: date
+    title: str | None = None
+
+
+class Answer(BaseModel):
+    """An answer to a question, with the passages it was built from."""
+
+    question: str
+    answer: str
+    citations: list[Citation]
+
+
+class SearchHit(BaseModel):
+    """One chunk that came back from a search, with where it came from and how close it was.
+    """
+
+    chunk: Chunk
+    distance: float
+    meeting_date: date
+    title: str | None = None
