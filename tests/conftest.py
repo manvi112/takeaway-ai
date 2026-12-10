@@ -2,13 +2,13 @@ import itertools
 
 import pytest
 
-from app.api.deps import get_llm
+from app.api.deps import get_embeddings, get_llm
 from app.config import Settings
 from app.db import Base, configure_engine, get_engine
 from app.main import app
 from app.repositories import documents as _documents  # noqa: F401  (registers the tables)
 from app.repositories import jobs as _jobs  # noqa: F401
-from tests.fakes import STUB_RESPONSE, FakeProvider
+from tests.fakes import STUB_RESPONSE, FakeEmbeddingProvider, FakeProvider
 
 
 @pytest.fixture(autouse=True)
@@ -32,5 +32,6 @@ def isolate_tests(tmp_path, monkeypatch):
     configure_engine(f"sqlite:///{tmp_path / 'test.db'}")
     Base.metadata.create_all(get_engine())  # tests build tables directly; see test_migrations
     app.dependency_overrides[get_llm] = lambda: FakeProvider(*itertools.repeat(STUB_RESPONSE, 50))
+    app.dependency_overrides[get_embeddings] = lambda: FakeEmbeddingProvider()
     yield
     app.dependency_overrides.clear()

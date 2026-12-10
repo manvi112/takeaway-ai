@@ -30,7 +30,7 @@ def upgrade() -> None:
 
     op.add_column(
         "chunks",
-        sa.Column("embedding", Vector(384).with_variant(sa.Text(), "sqlite"), nullable=True),
+        sa.Column("embedding", Vector(384).with_variant(sa.JSON(), "sqlite"), nullable=True),
     )
 
 

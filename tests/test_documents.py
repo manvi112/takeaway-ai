@@ -8,7 +8,7 @@ from app.db import get_engine
 from app.domain import Document
 from app.main import app
 from app.repositories.documents import DocumentRepository
-from tests.fakes import FakeProvider
+from tests.fakes import FakeEmbeddingProvider, FakeProvider
 
 client = TestClient(app)
 BODY = {
@@ -92,7 +92,9 @@ def test_a_database_failure_while_storing_does_not_leak_details():
     from app.api.deps import get_meeting_service
 
     def broken_service():
-        service = get_meeting_service(llm=FakeProvider(VALID_RESPONSE))
+        service = get_meeting_service(
+            llm=FakeProvider(VALID_RESPONSE), embeddings=FakeEmbeddingProvider()
+        )
         service._documents = BrokenDocuments()
         return service
 

@@ -8,6 +8,7 @@ from app.llm import LLMProvider, LLMUnavailableError
 from app.observability import span
 from app.repositories.documents import DocumentRepository
 from app.repositories.jobs import JobRepository
+from app.services.indexing import IndexingService
 
 logger = logging.getLogger(__name__)
 
@@ -16,10 +17,15 @@ class MeetingService:
     """Everything the app does with a meeting, with no knowledge of HTTP."""
 
     def __init__(
-        self, jobs: JobRepository, documents: DocumentRepository, llm: LLMProvider
+        self,
+        jobs: JobRepository,
+        documents: DocumentRepository,
+        indexing: IndexingService,
+        llm: LLMProvider,
     ) -> None:
         self._repo = jobs
         self._documents = documents
+        self._indexing = indexing
         self._llm = llm
 
     def create(self) -> Job:
@@ -53,14 +59,14 @@ class MeetingService:
         self, meeting_id: str, transcript: str, meeting_date: date, title: str | None
     ) -> Job:
         try:
-            self._documents.save(
-                Document(
-                    id=meeting_id,
-                    meeting_date=meeting_date,
-                    transcript=transcript,
-                    title=title,
-                )
+            document = Document(
+                id=meeting_id,
+                meeting_date=meeting_date,
+                transcript=transcript,
+                title=title,
             )
+            self._documents.save(document)
+            self._index(document)
             result = extract_long(transcript, meeting_date.isoformat(), llm=self._llm.generate)
         except ExtractionError as e:
             logger.warning("Job %s failed: %s", meeting_id, e)
@@ -79,3 +85,13 @@ class MeetingService:
     @staticmethod
     def _failed(meeting_id: str, message: str) -> Job:
         return Job(id=meeting_id, status=JobStatus.failed, error=message)
+
+    def _index(self, document: Document) -> None:
+        """Make the meeting searchable. A failure here is logged but does not fail the job:
+        the action items are what the caller asked for, and the meeting can be indexed again
+        later."""
+        try:
+            count = self._indexing.index(document)
+            logger.info("Indexed meeting %s as %d chunks", document.id, count)
+        except Exception:
+            logger.exception("Could not index meeting %s for search", document.id)

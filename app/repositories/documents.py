@@ -1,11 +1,21 @@
 from datetime import date, datetime
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import DateTime, Engine, ForeignKey, Text, UniqueConstraint, func
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    Engine,
+    ForeignKey,
+    Text,
+    UniqueConstraint,
+    delete,
+    func,
+    select,
+)
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.db import Base
-from app.domain import Document
+from app.domain import Chunk, Document
 from app.embeddings.base import EMBEDDING_DIMENSIONS
 
 
@@ -32,9 +42,9 @@ class ChunkRow(Base):
     position: Mapped[int]
     text: Mapped[str] = mapped_column(Text)
     # The chunk's meaning as numbers, for similarity search. Empty until the chunk is embedded.
-    # sqlite has no vector type, so tests store it as text instead; only Postgres can search it.
+    # sqlite has no vector type, so tests keep the numbers as JSON; only Postgres can search.
     embedding: Mapped[list[float] | None] = mapped_column(
-        Vector(EMBEDDING_DIMENSIONS).with_variant(Text, "sqlite"), nullable=True
+        Vector(EMBEDDING_DIMENSIONS).with_variant(JSON, "sqlite"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -71,3 +81,51 @@ class DocumentRepository:
         with Session(self._engine) as session:
             row = session.get(DocumentRow, document_id)
             return to_document(row) if row else None
+
+
+def to_chunk_row(chunk: Chunk) -> ChunkRow:
+    return ChunkRow(
+        id=chunk.id,
+        document_id=chunk.document_id,
+        position=chunk.position,
+        text=chunk.text,
+        embedding=chunk.embedding,
+    )
+
+
+def to_chunk(row: ChunkRow) -> Chunk:
+    return Chunk(
+        id=row.id,
+        document_id=row.document_id,
+        position=row.position,
+        text=row.text,
+        # Postgres hands these back as a numpy array, which Chunk does not accept.
+        embedding=list(row.embedding) if row.embedding is not None else None,
+    )
+
+
+class ChunkRepository:
+    """The only place that talks to the chunks table."""
+
+    def __init__(self, engine: Engine) -> None:
+        self._engine = engine
+
+    def replace_for_document(self, document_id: str, chunks: list[Chunk]) -> None:
+        """Store these chunks as the document's only chunks.
+
+        Replacing rather than adding means re-indexing the same meeting twice cannot leave
+        stale pieces behind from an earlier chunking.
+        """
+        with Session(self._engine) as session:
+            session.execute(delete(ChunkRow).where(ChunkRow.document_id == document_id))
+            session.add_all([to_chunk_row(chunk) for chunk in chunks])
+            session.commit()
+
+    def list_for_document(self, document_id: str) -> list[Chunk]:
+        with Session(self._engine) as session:
+            rows = session.scalars(
+                select(ChunkRow)
+                .where(ChunkRow.document_id == document_id)
+                .order_by(ChunkRow.position)
+            ).all()
+            return [to_chunk(row) for row in rows]

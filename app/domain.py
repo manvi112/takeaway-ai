@@ -28,3 +28,13 @@ class Document(BaseModel):
     transcript: str
     title: str | None = None
     created_at: datetime | None = None
+
+
+class Chunk(BaseModel):
+    """One searchable piece of a document, with the vector that stands for its meaning."""
+
+    id: str
+    document_id: str
+    position: int
+    text: str
+    embedding: list[float] | None = None

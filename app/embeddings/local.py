@@ -39,7 +39,7 @@ class SentenceTransformerProvider:
         if self._model is None:
             logger.info("Loading embedding model %s", self._model_name)
             model = self._load_model(self._model_name)
-            size = model.get_sentence_embedding_dimension()
+            size = model.get_embedding_dimension()
             if size != EMBEDDING_DIMENSIONS:
                 raise RuntimeError(
                     f"{self._model_name} produces {size} numbers per text, but the chunks table"

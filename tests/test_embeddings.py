@@ -13,7 +13,7 @@ class StubModel:
         self.dimensions = dimensions
         self.calls: list[list[str]] = []
 
-    def get_sentence_embedding_dimension(self) -> int:
+    def get_embedding_dimension(self) -> int:
         return self.dimensions
 
     def encode(self, texts, **kwargs):
