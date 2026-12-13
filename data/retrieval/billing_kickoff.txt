@@ -1,0 +1,44 @@
+Meeting Date: 2026-10-05
+Meeting: Billing Migration Kickoff
+
+Aditya: Right, everyone's here. This is the kickoff for moving billing off the in-house system.
+Farah: Finally. That code is four years old and nobody who wrote it still works here.
+Aditya: That's exactly why. Let's start with why we're doing this, then the plan.
+Jonah: Is the main reason the tax handling?
+Aditya: Tax handling, and the fact that we can't support annual plans at all right now.
+Lakshmi: Support gets maybe five tickets a week about invoices being wrong.
+Nisha: It's closer to eight some weeks. Mostly GST on invoices for business customers.
+Aditya: So, the provider. We shortlisted two last month and the finance team has approved Razorpay.
+Farah: Good, their API docs are much better than the alternative.
+Jonah: Do we use their hosted checkout, or build our own page?
+Aditya: Hosted checkout. It's less work and it keeps card data out of our systems entirely.
+Farah: That's the right call for compliance. We never touch a card number.
+Jonah: It will look less like our product though. Their page, their styling.
+Aditya: Accepted trade-off for now. We can revisit after launch.
+Lakshmi: What about existing customers? Are we moving everyone over at once?
+Aditya: No. New customers only to start with. Existing ones stay on the old system.
+Farah: So we run both in parallel for a while.
+Aditya: Yes, and that's uncomfortable, but a big-bang migration of nine thousand subscriptions is worse.
+Lakshmi: Agreed. Phased is much easier to test.
+Aditya: Let's set a target. I want new customers on Razorpay by the fifteenth of November.
+Farah: That's six weeks. Tight but possible if the scope stays as described.
+Jonah: What is in scope exactly? Subscriptions, one-off payments, refunds?
+Aditya: Subscriptions and one-off payments. Refunds are in scope too.
+Farah: Refunds are the fiddly part. Partial refunds especially.
+Aditya: Noted, but let's keep them in for now and see how it goes.
+Lakshmi: I'll put together a test plan covering both payment paths by next Friday.
+Farah: I'll build the subscription integration first, then one-off payments.
+Aditya: How long for the subscription part?
+Farah: Two weeks for a working version, assuming their sandbox behaves.
+Jonah: I'll do the frontend side. Mostly it's redirecting to their checkout and handling the return.
+Aditya: Nisha, can you draft what support needs to know before launch?
+Nisha: Yes, I'll write a short guide for the support team.
+Aditya: One more thing. Someone needs to check whether our invoice numbering stays continuous across both systems.
+Farah: That could be a problem for the accountants.
+Aditya: It definitely will be if we get it wrong. We'll find an owner for that.
+Lakshmi: What about the old system? Do we turn it off eventually?
+Aditya: Eventually, not this quarter. Let's not plan that yet.
+Jonah: Should we think about moving to annual billing at the same time?
+Aditya: Tempting, but no. One change at a time.
+Farah: Agreed. Annual plans can come after.
+Aditya: Good. Let's meet again in three weeks to see where we are.

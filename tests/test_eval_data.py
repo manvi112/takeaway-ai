@@ -58,3 +58,78 @@ def test_no_evidence_line_is_shared_by_two_items(name):
             # The scorer picks the first item that contains a quote, so a shared line is ambiguous.
             assert quote not in seen, f"{name}: used by two items: {quote!r}"
             seen.add(quote)
+
+
+# --- the longer set used for retrieval, which has no labels ---
+
+RETRIEVAL_DIR = EVAL_DIR.parent / "retrieval"
+RETRIEVAL_NAMES = sorted(p.stem for p in RETRIEVAL_DIR.glob("*.txt"))
+
+
+def test_there_are_retrieval_transcripts():
+    assert len(RETRIEVAL_NAMES) >= 5
+
+
+@pytest.mark.parametrize("name", RETRIEVAL_NAMES)
+def test_each_retrieval_transcript_has_a_readable_header(name):
+    from scripts.index_eval_set import read_header
+
+    transcript = (RETRIEVAL_DIR / f"{name}.txt").read_text(encoding="utf-8")
+
+    meeting_date, title = read_header(transcript, name)
+    assert isinstance(meeting_date, date)
+    assert title and title != name  # a real "Meeting:" line, not the fallback
+
+
+@pytest.mark.parametrize("name", RETRIEVAL_NAMES)
+def test_each_retrieval_transcript_is_long_enough_to_chunk(name):
+    from app.retrieval.chunking import split_into_chunks
+
+    transcript = (RETRIEVAL_DIR / f"{name}.txt").read_text(encoding="utf-8")
+
+    # The whole point of this set: a meeting that fits in one chunk cannot test retrieval.
+    assert len(split_into_chunks(transcript)) >= 3
+
+
+# --- the retrieval questions, whose labels every later number depends on ---
+
+QUESTIONS = json.loads((RETRIEVAL_DIR / "questions.json").read_text(encoding="utf-8"))["questions"]
+KINDS = {"factual", "changed_decision", "person", "date", "cross_meeting", "unanswerable"}
+DOCUMENT_IDS = {f"retrieval:{name}" for name in RETRIEVAL_NAMES}
+
+
+def test_there_are_enough_questions_and_every_kind_is_covered():
+    assert len(QUESTIONS) >= 15
+    assert {question["kind"] for question in QUESTIONS} == KINDS
+
+
+def test_question_ids_are_unique():
+    ids = [question["id"] for question in QUESTIONS]
+
+    assert len(ids) == len(set(ids))
+
+
+@pytest.mark.parametrize("question", QUESTIONS, ids=lambda q: q["id"])
+def test_every_question_is_well_formed(question):
+    assert question["kind"] in KINDS
+    assert question["question"].strip()
+    assert question["note"].strip()  # why this label is right, for whoever reads it next
+
+    for document_id in question["answers_in"]:
+        assert document_id in DOCUMENT_IDS, f"no such transcript: {document_id}"
+
+    if question["kind"] == "unanswerable":
+        assert question["answers_in"] == []
+    else:
+        assert question["answers_in"], "an answerable question needs at least one source"
+
+
+@pytest.mark.parametrize("question", QUESTIONS, ids=lambda q: q["id"])
+def test_a_trap_is_never_also_a_correct_answer(question):
+    trap = question.get("trap")
+    if trap is None:
+        return
+
+    # A trap is the meeting that looks right but is stale. It cannot also be the right answer.
+    assert trap in DOCUMENT_IDS
+    assert trap not in question["answers_in"]

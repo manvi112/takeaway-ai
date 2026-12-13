@@ -1,0 +1,47 @@
+Meeting Date: 2026-10-26
+Meeting: Billing Migration Checkpoint
+
+Aditya: Three weeks in. Where are we?
+Farah: Subscriptions work end to end in sandbox. One-off payments are about half done.
+Aditya: That's roughly on track.
+Farah: It is, but I have bad news about refunds.
+Aditya: Go on.
+Farah: Partial refunds on a subscription that has already renewed are a mess. Their API treats it as a separate transaction, so our records and theirs disagree.
+Lakshmi: I hit the same thing in testing. The amounts reconcile but the dates don't.
+Aditya: How much work to solve properly?
+Farah: Two weeks at least, and most of it is reconciliation logic rather than the integration itself.
+Aditya: We don't have two weeks. I'm going to cut refunds from the first phase.
+Farah: That's a relief, honestly.
+Lakshmi: Support will need to process those manually until it's built.
+Nisha: How many are we talking about?
+Lakshmi: On new customers only, in the first month? Probably under ten.
+Nisha: That's manageable. We can do those by hand.
+Aditya: Then refunds move to January. Decided.
+Jonah: I have something bigger. The hosted checkout isn't going to work.
+Aditya: Why not?
+Jonah: Two reasons. It can't show our plan comparison, so customers land there not knowing what they picked. And the redirect loses our session on Safari about one time in twenty.
+Farah: The Safari thing is a known issue with their SDK. There's a workaround but it's ugly.
+Jonah: Even with the workaround, the experience is bad. I built a prototype of our own checkout page using their tokenisation. It took two days.
+Aditya: And card data?
+Jonah: Still never touches our servers. Their script tokenises it in the browser. We only ever see a token.
+Farah: That's true, I checked it. We stay out of scope for compliance either way.
+Aditya: Then I'm reversing the decision from the kickoff. We build our own checkout page, not hosted.
+Jonah: I'll finish the custom checkout page properly this week.
+Lakshmi: That changes my test plan quite a bit.
+Jonah: Sorry. The prototype is in the branch if you want to look at it now.
+Aditya: Now, the launch date. Is the fifteenth of November still realistic?
+Farah: No. Not with the checkout change.
+Jonah: I'd agree. Two more weeks minimum.
+Lakshmi: And I want a full week of testing before we put real money through it.
+Aditya: Then let's move it. New target is the tenth of December.
+Farah: That I can commit to.
+Aditya: Decided, the tenth of December. I'll tell the finance team the date has moved.
+Lakshmi: I'll rewrite the test plan for the custom checkout by Wednesday.
+Nisha: Does the support guide change too?
+Jonah: A bit. The screenshots will all be different.
+Nisha: I'll redo those once the page is final.
+Aditya: What about the invoice numbering question from last time?
+Farah: Still open. Nobody picked it up.
+Aditya: Rohan, you're joining next week. Can I give you that?
+Rohan: Sure, I'll look at invoice numbering across both systems.
+Aditya: Good. Let's talk again before go-live.

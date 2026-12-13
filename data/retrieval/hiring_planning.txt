@@ -1,0 +1,41 @@
+Meeting Date: 2026-11-19
+Meeting: Engineering Hiring and Team Planning
+
+Priyanka: We have approval for two engineering hires this quarter. I want to agree the shape before we post anything.
+Aditya: Two is less than I asked for, but I'll take it.
+Priyanka: Budget was the constraint, not headcount policy.
+Aditya: Understood. One backend, one frontend, in that order of priority.
+Jonah: Can I argue for frontend first? I'm the only one and everything queues behind me.
+Aditya: You're not wrong. But billing go-live is backend-heavy and that's December.
+Jonah: After December then.
+Aditya: Let's say we hire whoever is good first and stop pretending we can sequence it.
+Priyanka: That I can work with. What level?
+Aditya: Mid level for both. Three to five years. We don't have the bandwidth to mentor a fresher properly right now.
+Priyanka: That's a shame, we get good fresher applications.
+Aditya: I know. Ask me again in six months when the team is bigger.
+Priyanka: Now, the interview process. The current one has five rounds and takes three weeks.
+Jonah: It's too long. We lost that candidate in September because of it.
+Priyanka: Two candidates, actually. The other one never said why but the timing fits.
+Aditya: What would you cut?
+Priyanka: The second culture round. It duplicates the first one and nobody has ever failed it.
+Farah: I'd cut the take home as well. Nobody does it properly and it takes us an hour to review.
+Jonah: I'd keep the take home but make it much smaller. Ninety minutes, not a weekend.
+Aditya: Let's do that. Drop the second culture round, shrink the take home to ninety minutes.
+Priyanka: So four rounds. I'll rewrite the process document this week.
+Aditya: What about the system design round? Who runs that?
+Farah: Me, usually. I don't mind but I'm the bottleneck when we have several candidates.
+Aditya: Train someone else. Jonah, would you take it?
+Jonah: I'd want to sit in on two first.
+Farah: That's reasonable. I'll have you shadow the next two design interviews.
+Priyanka: Where are we posting? Last time the best candidates came through referrals, not job boards.
+Aditya: Then let's lean on that. I'll write a note to the team asking for referrals.
+Priyanka: There's a referral bonus, by the way, and nobody seems to know it exists.
+Aditya: How much?
+Priyanka: Fifty thousand on confirmation.
+Jonah: I genuinely did not know that.
+Priyanka: That proves my point. I'll make sure it's in the note.
+Aditya: Last thing. Onboarding. The last hire took three weeks to get a working environment.
+Farah: That was mostly the VPN and database access. Both are IT tickets.
+Aditya: Someone needs to write down the environment setup properly.
+Farah: I'll write the onboarding setup guide before the first hire starts.
+Priyanka: I'll send the updated process document round on Monday for comments.

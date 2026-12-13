@@ -1,0 +1,34 @@
+Meeting Date: 2026-11-12
+Meeting: Meridian Logistics Escalation
+
+Nisha: Thanks for joining at short notice. Meridian raised a formal complaint yesterday.
+Aditya: Give me the summary.
+Nisha: Their monthly export has failed four times in three weeks. Each failure costs them about a day of reconciliation work.
+Aditya: Four times. That's not a fluke.
+Farah: It's a timeout. Their account has about two million rows, and the export builds the whole file in memory before writing it.
+Jonah: Two million? The next biggest customer is what, three hundred thousand?
+Farah: Four hundred thousand. Meridian is an outlier by a long way.
+Nisha: They've been an outlier for a year. They're also our second largest account.
+Aditya: So what actually happens when it fails?
+Farah: The worker runs out of memory and is killed. The customer sees the export stuck at in progress forever.
+Nisha: That's the part that annoys them most. There's no error, it just never finishes.
+Aditya: That's fair, honestly. A silent failure is worse than a loud one.
+Farah: Agreed. The fix has two parts. Short term, stream the export to storage instead of building it in memory. Longer term, mark a stuck job as failed so the customer sees something.
+Aditya: How long for the streaming change?
+Farah: Three days of work. It's not conceptually hard, just careful.
+Aditya: Do it. I'll take the conversation with Meridian myself.
+Nisha: They asked for a credit on this month's invoice.
+Aditya: How much is their monthly bill?
+Nisha: Just under two lakh.
+Aditya: Offer a twenty percent credit for the month. I'd rather keep them than argue over forty thousand rupees.
+Nisha: I'll put that in writing to them today.
+Jonah: Should the export page show progress? A percentage, or rows processed?
+Farah: That would help, but it's a bigger change. The job doesn't report progress at all right now.
+Aditya: Park it. Let's fix the failure first and see if they still ask.
+Nisha: What do I say about when it's fixed?
+Farah: Tell them within two weeks. I'll have it done sooner but I don't want to promise a date I might miss.
+Aditya: Sensible. Is there anything else like this waiting to happen?
+Farah: Probably. Anything that loads a whole account into memory has the same problem.
+Aditya: Then someone should audit the other background jobs for the same pattern.
+Jonah: I can look at that after the billing work settles.
+Aditya: Good enough. Nothing before December though, billing comes first.

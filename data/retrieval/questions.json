@@ -1,0 +1,168 @@
+{
+  "questions": [
+    {
+      "id": "q01",
+      "question": "When is the new billing going live?",
+      "kind": "factual",
+      "answers_in": ["retrieval:billing_checkpoint", "retrieval:billing_go_no_go"],
+      "trap": "retrieval:billing_kickoff",
+      "note": "The kickoff says 15 November, which was moved to 10 December."
+    },
+    {
+      "id": "q02",
+      "question": "Which payment provider did we pick?",
+      "kind": "factual",
+      "answers_in": ["retrieval:billing_kickoff"],
+      "note": "Razorpay, approved by finance."
+    },
+    {
+      "id": "q03",
+      "question": "Why was the Meridian export failing?",
+      "kind": "factual",
+      "answers_in": ["retrieval:meridian_escalation"],
+      "note": "It built the whole file in memory and the worker was killed."
+    },
+    {
+      "id": "q04",
+      "question": "How many rows does the Meridian account have?",
+      "kind": "factual",
+      "answers_in": ["retrieval:meridian_escalation"],
+      "note": "Two million, against four hundred thousand for the next biggest."
+    },
+    {
+      "id": "q05",
+      "question": "How much is the referral bonus?",
+      "kind": "factual",
+      "answers_in": ["retrieval:hiring_planning"],
+      "note": "Fifty thousand on confirmation."
+    },
+    {
+      "id": "q06",
+      "question": "How many test cases did we run before go-live, and how many failed?",
+      "kind": "factual",
+      "answers_in": ["retrieval:billing_go_no_go"],
+      "note": "Forty two cases, three failures, all fixed."
+    },
+    {
+      "id": "q07",
+      "question": "What did we decide about annual billing plans?",
+      "kind": "factual",
+      "answers_in": ["retrieval:billing_kickoff"],
+      "note": "Deferred: one change at a time."
+    },
+
+    {
+      "id": "q08",
+      "question": "Are we using the payment provider's own hosted checkout page?",
+      "kind": "changed_decision",
+      "answers_in": ["retrieval:billing_checkpoint"],
+      "trap": "retrieval:billing_kickoff",
+      "note": "The kickoff chose hosted checkout; the checkpoint reversed it to a page of our own."
+    },
+    {
+      "id": "q09",
+      "question": "Are refunds part of the first release?",
+      "kind": "changed_decision",
+      "answers_in": ["retrieval:billing_checkpoint", "retrieval:billing_go_no_go"],
+      "trap": "retrieval:billing_kickoff",
+      "note": "In scope at kickoff, cut to January at the checkpoint."
+    },
+    {
+      "id": "q10",
+      "question": "Who is running QA for the billing migration?",
+      "kind": "changed_decision",
+      "answers_in": ["retrieval:billing_go_no_go"],
+      "trap": "retrieval:billing_kickoff",
+      "note": "Lakshmi until she went on leave; Rohan from the go/no-go onwards."
+    },
+    {
+      "id": "q11",
+      "question": "Are we moving all existing customers to the new billing system?",
+      "kind": "factual",
+      "answers_in": ["retrieval:billing_kickoff"],
+      "note": "No: new customers only, to avoid a big-bang migration."
+    },
+
+    {
+      "id": "q12",
+      "question": "What did Farah promise to add before the billing go-live?",
+      "kind": "person",
+      "answers_in": ["retrieval:billing_go_no_go"],
+      "note": "Alerting on failed payments."
+    },
+    {
+      "id": "q13",
+      "question": "What is Jonah going to do about the system design interviews?",
+      "kind": "person",
+      "answers_in": ["retrieval:hiring_planning"],
+      "note": "Shadow two of Farah's before running them himself."
+    },
+    {
+      "id": "q14",
+      "question": "What did Nisha agree to send to Meridian?",
+      "kind": "person",
+      "answers_in": ["retrieval:meridian_escalation"],
+      "note": "The twenty percent credit, in writing, the same day."
+    },
+    {
+      "id": "q15",
+      "question": "What did Rohan find out about invoice numbering?",
+      "kind": "person",
+      "answers_in": ["retrieval:billing_go_no_go"],
+      "trap": "retrieval:billing_checkpoint",
+      "note": "The checkpoint only assigns it to him; the answer is at the go/no-go."
+    },
+
+    {
+      "id": "q16",
+      "question": "What was agreed at the end of November about billing?",
+      "kind": "date",
+      "answers_in": ["retrieval:billing_go_no_go"],
+      "note": "The go/no-go was 30 November: go live on 10 December behind a feature flag."
+    },
+    {
+      "id": "q17",
+      "question": "What changed at the October checkpoint?",
+      "kind": "date",
+      "answers_in": ["retrieval:billing_checkpoint"],
+      "note": "Refunds cut, checkout reversed, launch date moved."
+    },
+
+    {
+      "id": "q18",
+      "question": "How did the billing launch date change over time?",
+      "kind": "cross_meeting",
+      "answers_in": ["retrieval:billing_kickoff", "retrieval:billing_checkpoint"],
+      "note": "Needs both: 15 November was set at the kickoff and moved at the checkpoint."
+    },
+    {
+      "id": "q19",
+      "question": "What did we originally plan for the checkout, and what are we doing instead?",
+      "kind": "cross_meeting",
+      "answers_in": ["retrieval:billing_kickoff", "retrieval:billing_checkpoint"],
+      "note": "Needs both: the original decision and the reversal."
+    },
+
+    {
+      "id": "q20",
+      "question": "What is our monthly AWS bill?",
+      "kind": "unanswerable",
+      "answers_in": [],
+      "note": "Costs are never discussed in any meeting."
+    },
+    {
+      "id": "q21",
+      "question": "Who is the new head of marketing?",
+      "kind": "unanswerable",
+      "answers_in": [],
+      "note": "Hiring is discussed, but only engineering roles."
+    },
+    {
+      "id": "q22",
+      "question": "What is the office wifi password?",
+      "kind": "unanswerable",
+      "answers_in": [],
+      "note": "Nothing remotely related."
+    }
+  ]
+}

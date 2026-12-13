@@ -1,0 +1,35 @@
+Meeting Date: 2026-11-30
+Meeting: Billing Migration Go or No Go
+
+Aditya: This is the go or no go for the tenth of December. Let's be honest rather than optimistic.
+Farah: Subscriptions and one-off payments are done and tested. Refunds are out, as agreed.
+Jonah: The custom checkout is finished. It's been through two rounds of design review.
+Aditya: Lakshmi, where did testing land?
+Rohan: Lakshmi is on leave until January, so I've taken over QA for this.
+Aditya: Right, I forgot. Go ahead.
+Rohan: We ran the full test plan last week. Forty two cases, three failures, all three now fixed and retested.
+Aditya: What were the failures?
+Rohan: Two were currency rounding on amounts ending in a half paisa. One was a webhook arriving twice and creating two invoices.
+Farah: The duplicate webhook one worried me most. It's fixed with an idempotency key now.
+Aditya: Good. And the invoice numbering question?
+Rohan: Solved, and it was worse than we thought. The old system numbers per financial year, the new one numbers continuously. I've written a shared numbering service that both call.
+Farah: That was genuinely good work. It would have been a nightmare in April.
+Aditya: So, are we going?
+Farah: Yes from me.
+Jonah: Yes, but I want a feature flag so we can turn it off without a deploy.
+Aditya: Is that built?
+Jonah: Half an hour of work. I'll add the flag tomorrow.
+Rohan: I'd want that too. If something goes wrong at ten at night I don't want to wait for a release.
+Aditya: Agreed, we go live on the tenth of December behind a feature flag.
+Nisha: What do I tell support?
+Aditya: That it's new customers only, refunds are manual until January, and anything odd gets escalated straight to Farah.
+Nisha: And if a customer asks why their invoice looks different?
+Jonah: It shouldn't. We kept the invoice template identical on purpose.
+Aditya: What about the old system? Are we switching it off?
+Farah: Not yet. It still runs every existing subscription.
+Aditya: Right, that's a next-quarter conversation.
+Rohan: One thing I want to raise. We have no alerting on failed payments in the new flow.
+Farah: That's true. The old system emails finance on a failure.
+Aditya: That's not a blocker, but it's close. Can it be done before the tenth?
+Farah: I'll add failed payment alerting before go-live.
+Aditya: Then we're going. Thanks everyone.
