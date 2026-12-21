@@ -30,7 +30,7 @@ def test_no_turn_is_cut_in_half():
     chunks = split_into_chunks(TRANSCRIPT, max_chars=80, overlap_turns=0)
 
     returned = "\n".join(chunks).splitlines()
-    assert returned == TRANSCRIPT.splitlines()  
+    assert returned == TRANSCRIPT.splitlines()
 
 
 def test_each_chunk_repeats_the_last_turn_of_the_one_before():
@@ -55,14 +55,14 @@ def test_a_turn_longer_than_the_limit_is_broken_on_word_boundaries():
     assert len(chunks) > 1
     for chunk in chunks:
         assert len(chunk) <= 100
-    assert "".join(chunks).count("word") == 200 
+    assert "".join(chunks).count("word") == 200
 
 
 def test_the_last_chunk_is_never_only_repeated_turns():
     chunks = split_into_chunks(TRANSCRIPT, max_chars=120, overlap_turns=1)
 
     last = chunks[-1].splitlines()
-    assert len(last) > 1 
+    assert len(last) > 1
 
 
 def test_an_overlap_that_would_crowd_out_new_content_is_dropped():
