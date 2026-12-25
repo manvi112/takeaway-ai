@@ -36,3 +36,5 @@ htmlcov/
 # Local scratch and outputs
 *.log
 eval_runs/
+
+.local/

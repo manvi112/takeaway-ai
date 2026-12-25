@@ -6,9 +6,11 @@ from datetime import datetime
 from langfuse import Evaluation
 
 from app import observability
+from app.config import get_settings
 from app.db import get_engine
 from app.embeddings import build_embedding_provider
 from app.repositories.documents import ChunkRepository
+from app.reranking import build_reranker
 from app.services.search import SearchService
 from scripts.retrieval_scoring import distinct_in_order, score_question
 from scripts.upload_retrieval_dataset import DATASET_NAME
@@ -83,16 +85,28 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run a retrieval experiment on the question set.")
     parser.add_argument("--run-name", help='a label for this run, e.g. "baseline"')
     parser.add_argument("--limit", type=int, default=5, help="how many chunks to retrieve")
+    parser.add_argument(
+        "--no-rerank", action="store_true", help="skip reranking, to compare with the baseline"
+    )
     args = parser.parse_args()
 
     client = observability.require_client()
     dataset = client.get_dataset(DATASET_NAME)
-    service = SearchService(ChunkRepository(get_engine()), build_embedding_provider())
+    reranker = None if args.no_rerank else build_reranker()
+    service = SearchService(
+        ChunkRepository(get_engine()),
+        build_embedding_provider(),
+        reranker,
+        candidates=get_settings().rerank_candidates,
+    )
 
     result = dataset.run_experiment(
         name="takeaway-retrieval",
         run_name=args.run_name or f"run {datetime.now():%Y-%m-%d %H:%M}",
-        description=f"Search over the indexed meetings, top {args.limit}.",
+        description=(
+            f"Search over the indexed meetings, top {args.limit},"
+            f" {'without' if args.no_rerank else 'with'} reranking."
+        ),
         task=make_task(service, args.limit),
         evaluators=EVALUATORS,
     )

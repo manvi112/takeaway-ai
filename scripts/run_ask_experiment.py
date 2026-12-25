@@ -126,6 +126,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run an /ask experiment on the question set.")
     parser.add_argument("--run-name", help='a label for this run, e.g. "baseline"')
     parser.add_argument("--limit", type=int, default=5, help="how many passages to answer from")
+    parser.add_argument(
+        "--no-rerank", action="store_true", help="skip reranking, to compare with the baseline"
+    )
     args = parser.parse_args()
 
     client = observability.require_client()
@@ -134,8 +137,11 @@ def main() -> None:
     result = dataset.run_experiment(
         name="takeaway-ask",
         run_name=args.run_name or f"run {datetime.now():%Y-%m-%d %H:%M}",
-        description=f"Answer from the indexed meetings, top {args.limit} passages.",
-        task=make_task(build_service(), args.limit),
+        description=(
+            f"Answer from the indexed meetings, top {args.limit} passages,"
+            f" {'without' if args.no_rerank else 'with'} reranking."
+        ),
+        task=make_task(build_service(rerank=not args.no_rerank), args.limit),
         evaluators=EVALUATORS,
     )
     print(result.format())

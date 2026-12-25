@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///takeaway.db"
 
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    rerank_candidates: int = 20
 
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None

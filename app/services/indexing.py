@@ -4,6 +4,7 @@ from app.domain import Chunk, Document
 from app.embeddings import EmbeddingProvider
 from app.repositories.documents import ChunkRepository
 from app.retrieval.chunking import split_into_chunks
+from app.retrieval.context import with_meeting_context
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,9 @@ class IndexingService:
             self._chunks.replace_for_document(document.id, [])
             return 0
 
-        vectors = self._embeddings.embed([self._with_context(document, text) for text in texts])
+        vectors = self._embeddings.embed(
+            [with_meeting_context(document.title, document.meeting_date, text) for text in texts]
+        )
 
         chunks = [
             Chunk(
@@ -38,15 +41,3 @@ class IndexingService:
         ]
         self._chunks.replace_for_document(document.id, chunks)
         return len(chunks)
-
-    @staticmethod
-    def _with_context(document: Document, text: str) -> str:
-        """What actually gets embedded: the chunk, with the meeting it came from above it.
-
-        The title and date appear once at the top of a transcript, so most chunks would carry
-        no trace of them. Putting them in front of every chunk lets a question like "the launch
-        decision in December" find the right meeting. Only the chunk itself is stored, so what
-        the model is later asked to answer from stays clean.
-        """
-        title = document.title or "Meeting"
-        return f"{title} ({document.meeting_date.isoformat()})\n{text}"

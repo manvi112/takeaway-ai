@@ -10,10 +10,12 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from app.config import get_settings
 from app.db import get_engine
 from app.embeddings import build_embedding_provider
 from app.llm import build_provider
 from app.repositories.documents import ChunkRepository
+from app.reranking import build_reranker
 from app.services.ask import AnsweringError, AskService
 from app.services.search import SearchService
 from scripts.ask_scoring import score_answer
@@ -23,9 +25,15 @@ from scripts.retrieval_scoring import average
 RUNS_DIR = Path("eval_runs")
 
 
-def build_service() -> AskService:
+def build_service(*, rerank: bool = True) -> AskService:
     engine = get_engine()
-    search = SearchService(ChunkRepository(engine), build_embedding_provider())
+    reranker = build_reranker() if rerank else None
+    search = SearchService(
+        ChunkRepository(engine),
+        build_embedding_provider(),
+        reranker,
+        candidates=get_settings().rerank_candidates,
+    )
     return AskService(search, build_provider())
 
 
@@ -113,9 +121,12 @@ def _one_line(text: str) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score /ask against the question set.")
     parser.add_argument("--limit", type=int, default=5, help="how many passages to answer from")
+    parser.add_argument(
+        "--no-rerank", action="store_true", help="skip reranking, to compare with the baseline"
+    )
     args = parser.parse_args()
 
-    service = build_service()
+    service = build_service(rerank=not args.no_rerank)
     results = []
     for question in load_questions():
         print(f"asking {question['id']}...", flush=True)

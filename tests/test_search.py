@@ -4,11 +4,12 @@ from datetime import date
 
 import pytest
 
+from app.config import Settings
 from app.db import Base
 from app.domain import Chunk, Document, SearchHit
 from app.repositories.documents import ChunkRepository, DocumentRepository
 from app.services.search import SearchService
-from tests.fakes import FakeEmbeddingProvider
+from tests.fakes import FakeEmbeddingProvider, FakeReranker
 
 HIT = SearchHit(
     chunk=Chunk(id="c1", document_id="m1", position=0, text="a passage"),
@@ -58,7 +59,6 @@ def test_an_empty_question_searches_for_nothing():
     assert SearchService(chunks, embeddings).search("   ") == []
     assert embeddings.texts == []  # the model was never asked
     assert chunks.asked_with == []
-
 
 
 POSTGRES_URL = os.environ.get("TEST_DATABASE_URL")
@@ -124,3 +124,111 @@ def test_chunks_come_back_closest_first():
             from app.repositories.documents import DocumentRow
 
             connection.execute(delete(DocumentRow).where(DocumentRow.id == document_id))
+
+
+# --- reranking ---
+
+
+def hit(text: str, distance: float) -> SearchHit:
+    return SearchHit(
+        chunk=Chunk(id=text, document_id="m1", position=0, text=text),
+        distance=distance,
+        meeting_date=date(2026, 12, 4),
+        title="Release Retro",
+    )
+
+
+NEAR, MIDDLE, FAR = hit("near", 0.1), hit("middle", 0.2), hit("far", 0.3)
+
+
+class BrokenReranker:
+    def score(self, question: str, passages: list[str]) -> list[float]:
+        raise RuntimeError("the model is not loaded")
+
+
+class MiscountingReranker:
+    def score(self, question: str, passages: list[str]) -> list[float]:
+        return [1.0]  # one score, however many passages it was given
+
+
+def search_with(reranker, hits, *, limit=5, **kwargs):
+    chunks = FakeChunks(hits)
+    service = SearchService(chunks, FakeEmbeddingProvider(), reranker, **kwargs)
+    return chunks, service.search("what about the launch?", limit=limit)
+
+
+def test_a_reranker_is_given_more_candidates_than_the_caller_asked_for():
+    chunks, hits = search_with(FakeReranker(), [NEAR, MIDDLE, FAR], candidates=3, limit=2)
+
+    assert chunks.asked_with[0][1] == 3  # three fetched for the reranker to choose from
+    assert len(hits) == 2  # only the best two kept
+
+
+def test_fewer_candidates_than_the_caller_asked_for_never_shrinks_the_results():
+    chunks, hits = search_with(FakeReranker(), [NEAR, MIDDLE, FAR], candidates=1, limit=3)
+
+    assert chunks.asked_with[0][1] == 3  # the limit wins over a smaller candidate count
+    assert len(hits) == 3
+
+
+def test_the_reranker_decides_the_order_rather_than_the_distance():
+    _, hits = search_with(FakeReranker("far", "near"), [NEAR, MIDDLE, FAR], candidates=3)
+
+    assert [h.chunk.text for h in hits] == ["far", "near", "middle"]
+
+
+def test_passages_the_reranker_rates_equally_keep_their_distance_order():
+    _, hits = search_with(FakeReranker(), [NEAR, MIDDLE, FAR], candidates=3)
+
+    assert [h.chunk.text for h in hits] == ["near", "middle", "far"]
+
+
+def test_the_reranker_is_shown_which_meeting_each_passage_came_from():
+    """Without the meeting and date, the reranker cannot answer "what changed in November"."""
+    reranker = FakeReranker()
+
+    search_with(reranker, [NEAR, MIDDLE], candidates=2)
+
+    assert reranker.questions == ["what about the launch?"]
+    assert reranker.passages == [
+        ["Release Retro (2026-12-04)\nnear", "Release Retro (2026-12-04)\nmiddle"]
+    ]
+
+
+def test_a_reranker_that_fails_leaves_the_vector_order_alone():
+    _, hits = search_with(BrokenReranker(), [NEAR, MIDDLE, FAR], candidates=3)
+
+    assert [h.chunk.text for h in hits] == ["near", "middle", "far"]
+
+
+def test_a_reranker_that_returns_the_wrong_number_of_scores_is_ignored():
+    _, hits = search_with(MiscountingReranker(), [NEAR, MIDDLE, FAR], candidates=3)
+
+    assert [h.chunk.text for h in hits] == ["near", "middle", "far"]
+
+
+def test_a_single_result_is_not_worth_reranking():
+    reranker = FakeReranker()
+
+    search_with(reranker, [NEAR], candidates=3)
+
+    assert reranker.questions == []  # nothing to reorder, so the model is never asked
+
+
+def test_without_a_reranker_only_what_was_asked_for_is_fetched():
+    chunks = FakeChunks([NEAR, MIDDLE, FAR])
+
+    SearchService(chunks, FakeEmbeddingProvider()).search("anything", limit=2)
+
+    assert chunks.asked_with[0][1] == 2  # no candidates to spare for a reranker
+
+
+def test_the_configured_candidate_count_reaches_the_service(monkeypatch):
+    """The setting is only useful if whoever builds the service actually passes it on."""
+    from app.api import deps
+
+    monkeypatch.setattr(deps, "get_settings", lambda: Settings(_env_file=None, rerank_candidates=7))
+
+    service = deps.get_search_service(FakeEmbeddingProvider(), FakeReranker())
+
+    assert service._candidates == 7

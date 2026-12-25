@@ -9,9 +9,11 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from app.config import get_settings
 from app.db import get_engine
 from app.embeddings import build_embedding_provider
 from app.repositories.documents import ChunkRepository
+from app.reranking import build_reranker
 from app.services.search import SearchService
 from scripts.retrieval_scoring import average, distinct_in_order, score_question
 
@@ -101,9 +103,18 @@ def print_report(results: list[dict], limit: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score search against the question set.")
     parser.add_argument("--limit", type=int, default=5, help="how many chunks to retrieve")
+    parser.add_argument(
+        "--no-rerank", action="store_true", help="skip reranking, to compare with the baseline"
+    )
     args = parser.parse_args()
 
-    service = SearchService(ChunkRepository(get_engine()), build_embedding_provider())
+    reranker = None if args.no_rerank else build_reranker()
+    service = SearchService(
+        ChunkRepository(get_engine()),
+        build_embedding_provider(),
+        reranker,
+        candidates=get_settings().rerank_candidates,
+    )
     results = [run_question(service, q, args.limit) for q in load_questions()]
 
     print_report(results, args.limit)
