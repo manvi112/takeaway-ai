@@ -38,3 +38,4 @@ htmlcov/
 eval_runs/
 
 .local/
+docs/

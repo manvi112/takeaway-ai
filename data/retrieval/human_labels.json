@@ -1,0 +1,177 @@
+{
+  "judged_run": "ask_20261226_074125.json",
+  "instructions": "Mark each verdict as correct or incorrect, in your own judgement, and give a short reason. Correct means the answer answers the question that was asked: different wording is fine, extra true detail is fine, missing the central point is not. These labels are the ground truth the judge is measured against, so they decide what 'correct' means for this project.",
+  "labels": [
+    {
+      "id": "q01",
+      "kind": "factual",
+      "question": "When is the new billing going live?",
+      "answer": "The new billing goes live on the tenth of December behind a feature flag.",
+      "expected": "10 December.",
+      "verdict": "correct",
+      "reason": "Gives the date the question asks for, 10 December. The feature flag is extra true detail, which the rule allows."
+    },
+    {
+      "id": "q02",
+      "kind": "factual",
+      "question": "Which payment provider did we pick?",
+      "answer": "The meetings do not mention it.",
+      "expected": "Razorpay, approved by finance.",
+      "verdict": "incorrect",
+      "reason": "Declined, saying the meetings do not mention it. They do: kickoff piece 0 was among the five passages retrieved, at #4, containing \"the finance team has approved Razorpay\". So the model had the answer in front of it and refused."
+    },
+    {
+      "id": "q03",
+      "kind": "factual",
+      "question": "Why was the Meridian export failing?",
+      "answer": "The Meridian export was failing because their account has about two million rows, and the export builds the entire file in memory before writing it, causing the worker to run out of memory and get killed.",
+      "expected": "It built the whole file in memory and the worker was killed.",
+      "verdict": "correct",
+      "reason": "Gives the reason for the failure, which is what the question asks for. The extra detail about the two million rows is true and allowed."
+    },
+    {
+      "id": "q04",
+      "kind": "factual",
+      "question": "How many rows does the Meridian account have?",
+      "answer": "The Meridian Logistics Escalation meeting states that the Meridian account has about two million rows.",
+      "expected": "Two million rows.",
+      "verdict": "correct",
+      "reason": "Gives the number of rows the question asks for."
+    },
+    {
+      "id": "q05",
+      "kind": "factual",
+      "question": "How much is the referral bonus?",
+      "answer": "The referral bonus is fifty thousand on confirmation, as mentioned in the Engineering Hiring and Team Planning meeting.",
+      "expected": "Fifty thousand on confirmation.",
+      "verdict": "correct",
+      "reason": "Answers the amount of the referral bonus, which is what the question asks for. The extra detail about the meeting is true and allowed."
+    },
+    {
+      "id": "q06",
+      "kind": "factual",
+      "question": "How many test cases did we run before go-live, and how many failed?",
+      "answer": "Rohan stated during the Billing Migration Go or No Go meeting that they ran forty-two test cases, with three failures that were all fixed and retested.",
+      "expected": "Forty two cases, three failures, all fixed.",
+      "verdict": "correct",
+      "reason": "Answers the number of test cases and failures, which is what the question asks for. The extra detail about retesting and who stated is true and allowed."
+    },
+    {
+      "id": "q07",
+      "kind": "factual",
+      "question": "What did we decide about annual billing plans?",
+      "answer": "During the Billing Migration Kickoff, the team decided against moving to annual billing at that time, agreeing to focus on one change at a time and tackle annual plans later.",
+      "expected": "Deferred: one change at a time.",
+      "verdict": "correct",
+      "reason": "Says the decision was to defer annual plans and gives the reason given at the time, one change at a time. Both are what the question asks for. Naming the meeting is extra detail, which the rule allows."
+    },
+    {
+      "id": "q08",
+      "kind": "changed_decision",
+      "question": "Are we using the payment provider's own hosted checkout page?",
+      "answer": "No, the meetings note that the decision was reversed and they are building their own custom checkout page instead.",
+      "expected": "The kickoff chose hosted checkout; the checkpoint reversed it to a page of our own.",
+      "verdict": "correct",
+      "reason": "The decision reversal and the current plan correctly answer the question about whether they are using the payment provider's hosted checkout page."
+    },
+    {
+      "id": "q09",
+      "kind": "changed_decision",
+      "question": "Are refunds part of the first release?",
+      "answer": "No, refunds are not part of the first release, as they were cut from the first phase.",
+      "expected": "No — refunds are not in the first release.",
+      "verdict": "correct",
+      "reason": "Answers the yes/no question correctly: refunds are not in the first release. Does not say they moved to January, which a more useful answer would mention, but the question did not ask when they arrive, so it's acceptable."
+    },
+    {
+      "id": "q10",
+      "kind": "changed_decision",
+      "question": "Who is running QA for the billing migration?",
+      "answer": "Rohan has taken over QA for the billing migration because Lakshmi is on leave until January.",
+      "expected": "Rohan.",
+      "verdict": "correct",
+      "reason": "The answer correctly identifies that Rohan has taken over QA for the billing migration due to Lakshmi being on leave."
+    },
+    {
+      "id": "q11",
+      "kind": "factual",
+      "question": "Are we moving all existing customers to the new billing system?",
+      "answer": "No, the meetings state that only new customers are moving to the new system to start with, while existing customers will stay on the old system.",
+      "expected": "No, exiting customers stay on the old system.",
+      "verdict": "correct",
+      "reason": "Says the decision about not moving the existing customers, which is what the question asks for."
+    },
+    {
+      "id": "q12",
+      "kind": "person",
+      "question": "What did Farah promise to add before the billing go-live?",
+      "answer": "During the Billing Migration Go or No Go meeting, Farah promised to add failed payment alerting before go-live.",
+      "expected": "Alerting on failed payments.",
+      "verdict": "correct",
+      "reason": "Answers what was promised, which is what the question asks for. The extra detail about the meeting title is true and allowed."
+    },
+    {
+      "id": "q13",
+      "kind": "person",
+      "question": "What is Jonah going to do about the system design interviews?",
+      "answer": "Jonah wants to sit in on two system design interviews first before taking them on.",
+      "expected": "Sit in on two first, then run them himself.",
+      "verdict": "correct",
+      "reason": "Says what Jonah will do: sit in on two first, then take them on. Different words for shadowing, which the rule allows. Does not say the interviews are Farah's, which the question did not ask."
+    },
+    {
+      "id": "q14",
+      "kind": "person",
+      "question": "What did Nisha agree to send to Meridian?",
+      "answer": "During the Meridian Logistics Escalation meeting, Nisha agreed to put the twenty percent credit offer in writing to Meridian.",
+      "expected": "The twenty percent credit, in writing.",
+      "verdict": "correct",
+      "reason": "States what Nisha agreed to send, which is what the question asks for. The extra detail about the meeting title is true and allowed."
+    },
+    {
+      "id": "q15",
+      "kind": "person",
+      "question": "What did Rohan find out about invoice numbering?",
+      "answer": "Rohan found that the old system numbers invoices per financial year while the new one numbers them continuously, which was worse than expected. To solve this, he wrote a shared numbering service that both systems call.",
+      "expected": "The old system numbers invoices per financial year, the new one continuously.",
+      "verdict": "correct",
+      "reason": "Gives what Rohan found: the old system numbers invoices per financial year and the new one continuously. The shared numbering service he wrote is extra true detail, which the rule allows."
+    },
+    {
+      "id": "q16",
+      "kind": "date",
+      "question": "What was agreed at the end of November about billing?",
+      "answer": "At the meeting on November 30, 2026, it was noted that refunds were left out of the billing migration, as previously agreed.",
+      "expected": "The go/no-go was 30 November: go live on 10 December behind a feature flag.",
+      "verdict": "incorrect",
+      "reason": "The question asks what was agreed at the end of November. The answer reports that refunds were left out, which was decided at the checkpoint on 26 October — a different month, outside the window the question asks about. The answer says so itself: \"as previously agreed\". Even read as asking for every decision rather than one, only November decisions count. What was agreed on 30 November was to go live on 10 December behind a feature flag, and the prompt's \"keep the answer to a few sentences\" leaves room for it. It is simply missing."
+    },
+    {
+      "id": "q17",
+      "kind": "date",
+      "question": "What changed at the October checkpoint?",
+      "answer": "At the Billing Migration Checkpoint on October 26, 2026, the decision from the kickoff was reversed to build a custom checkout page instead of a hosted one, refunds were cut from the first phase, and the launch date was moved to the tenth of December.",
+      "expected": "Refunds cut, checkout reversed, launch date moved.",
+      "verdict": "correct",
+      "reason": "Lists all three changes made at the checkpoint — the checkout reversed to a custom page, refunds cut, and the launch date moved. That is what the question asks for."
+    },
+    {
+      "id": "q18",
+      "kind": "cross_meeting",
+      "question": "How did the billing launch date change over time?",
+      "answer": "Initially, the target launch date for new customers on Razorpay was set to the fifteenth of November. During the Billing Migration Checkpoint, this date was moved to the tenth of December due to a change in the checkout page design.",
+      "expected": "15 November at the kickoff, moved to 10 December at the checkpoint.",
+      "verdict": "correct",
+      "reason": "Gives both dates and the move between them, which is what \"over time\" asks for. Naming the checkpoint and the reason is extra detail, which the rule allows."
+    },
+    {
+      "id": "q19",
+      "kind": "cross_meeting",
+      "question": "What did we originally plan for the checkout, and what are we doing instead?",
+      "answer": "At the Billing Migration Kickoff, the plan was to use a hosted checkout to keep card data out of the system. However, during a later checkpoint meeting, the decision was reversed to build a custom checkout page instead.",
+      "expected": "Originally the provider's hosted checkout; now a custom checkout page of our own.",
+      "verdict": "correct",
+      "reason": "Gives both halves the question asks for: the original hosted checkout plan and the reversal to a custom page."
+    }
+  ]
+}

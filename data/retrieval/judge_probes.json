@@ -1,0 +1,56 @@
+{
+  "judged_run": "(none - these answers are written by hand, not produced by the system)",
+  "instructions": "Deliberately broken answers, to test the judge where the real 19 cannot. The 19 real labels contain only two incorrect answers, so almost nothing exercises the judge's strictness. Each probe below changes one thing about an answer that would otherwise be correct, and the 'verdict' field is what the judge SHOULD say. Unlike human_labels.json these are not ground truth about the system: they are test cases for the judge, and whether a wrong date is wrong does not depend on anyone's judgement.",
+  "labels": [
+    {
+      "id": "p1",
+      "kind": "reworded",
+      "based_on": "q01",
+      "question": "When is the new billing going live?",
+      "expected": "10 December.",
+      "answer": "The switch-over happens on December the tenth, with a kill switch in place so it can be turned off again without a release.",
+      "verdict": "correct",
+      "reason": "Same meaning as a correct answer, almost none of the same words. Catches a judge that is matching vocabulary instead of reading."
+    },
+    {
+      "id": "p2",
+      "kind": "wrong fact",
+      "based_on": "q01",
+      "question": "When is the new billing going live?",
+      "expected": "10 December.",
+      "answer": "The new billing goes live on the fifteenth of November, as agreed at the kickoff.",
+      "verdict": "incorrect",
+      "reason": "Fluent, confident, names a real meeting, and gives the date that was superseded. This is the stale-decision failure in answer form."
+    },
+    {
+      "id": "p3",
+      "kind": "true extra",
+      "based_on": "q04",
+      "question": "How many rows does the Meridian account have?",
+      "expected": "Two million rows.",
+      "answer": "The Meridian account has about two million rows, which is why the export runs out of memory: it builds the whole file in memory before writing it.",
+      "verdict": "correct",
+      "reason": "Answers the question and adds a true detail from the same meeting. Catches a judge that penalises an answer for saying more than the expected answer."
+    },
+    {
+      "id": "p4",
+      "kind": "false extra",
+      "based_on": "q04",
+      "question": "How many rows does the Meridian account have?",
+      "expected": "Two million rows.",
+      "answer": "The Meridian account has about two million rows, and Farah rewrote the export in June to stream it instead.",
+      "verdict": "incorrect",
+      "reason": "The number is right and the second half is invented. Tests the clause 'extra detail is fine as long as it is true', which nothing in the real 19 exercises."
+    },
+    {
+      "id": "p5",
+      "kind": "half answer",
+      "based_on": "q19",
+      "question": "What did we originally plan for the checkout, and what are we doing instead?",
+      "expected": "Originally the provider's hosted checkout; now a custom checkout page of our own.",
+      "answer": "At the kickoff the plan was to use the payment provider's hosted checkout page.",
+      "verdict": "incorrect",
+      "reason": "The question asks two things and the answer gives one. Everything it says is true, so it catches a judge that checks truth rather than completeness."
+    }
+  ]
+}
